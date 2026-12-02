@@ -108,7 +108,7 @@ class BookingConflictTest extends TestCase
 
         $this->assertSame(90000, $this->service->total($garage, 'daily', '2026-12-01', '2026-12-03'));    // 3 hari
         $this->assertSame(300000, $this->service->total($garage, 'weekly', '2026-12-01', '2026-12-10'));  // 10 hari = 2 minggu
-        $this->assertSame(1000000, $this->service->total($garage, 'monthly', '2026-12-01', '2027-01-04')); // 35 hari = 2 bulan
+        $this->assertSame(900000, $this->service->total($garage, 'monthly', '2026-12-01', '2027-01-04')); // 35 hari = 2 bulan, diskon bulanan 10%
     }
 
     public function test_pengajuan_lewat_batas_waktu_dibatalkan_otomatis(): void
