@@ -1,6 +1,7 @@
 :root{
   --concrete:#e8ebeb;--surface:#fff;--ink:#18323a;--line:#c3cbcd;
   --petrol:#0f5c63;--petrol-dark:#0a4248;--paint:#f2b705;--asphalt:#2c353b;--focus:#0b4f8a;
+  --on-primary:#fff;
   --bs-primary:#0f5c63;--bs-primary-rgb:15,92,99;
   --bs-link-color:#0f5c63;--bs-link-hover-color:#0a4248;
   --bs-body-bg:var(--concrete);--bs-body-color:var(--ink);--bs-secondary-color:#4a565d;
@@ -10,6 +11,7 @@
 }
 html[data-bs-theme=dark]{
   --concrete:#151b1f;--surface:#1e272c;--ink:#e6eef0;--line:#3a474d;--focus:#ffd24a;
+  --on-primary:#0d2a2e;
   --bs-primary:#6cc4cc;--bs-primary-rgb:108,196,204;
   --bs-link-color:#6cc4cc;--bs-link-hover-color:#9ad9df;
   --bs-secondary-color:#b4c0c6;
@@ -55,6 +57,20 @@ html[data-bs-theme=dark] .navbar{background:#0e1316!important}
 .brand-mark{display:inline-block;width:.4rem;height:1.3rem;margin-right:.55rem;vertical-align:-.15rem;background:var(--paint)}
 .nav-link{color:var(--bs-navbar-color)}
 .nav-link.active{color:#fff!important;font-weight:700;box-shadow:inset 0 -3px 0 var(--paint)}
+
+/* halaman formulir: lebar dibatasi supaya mata tidak menyapu layar penuh */
+.form-page{max-width:56rem}
+.rent-range{padding:.7rem 1rem;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--paint);border-radius:.3rem}
+
+/* pilihan slot: label biasa, bukan tombol, supaya isinya bertumpuk */
+.slot-pick{position:relative;display:block;height:100%;padding:.8rem 1rem .8rem 1.1rem;text-align:left;cursor:pointer;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-left:6px solid var(--line);border-radius:.3rem}
+.slot-pick:hover{border-color:var(--bs-primary)}
+.slot-pick-code{display:block;font-family:var(--display);font-weight:700;font-size:2.1rem;line-height:1.05}
+.slot-pick-note{display:block;font-size:.95rem;opacity:.85}
+.slot-pick-price{display:block;margin-top:.35rem;font-weight:700}
+.btn-check:checked + .slot-pick{background:var(--bs-primary);border-color:var(--bs-primary);border-left-color:var(--paint);color:var(--on-primary)}
+.btn-check:checked + .slot-pick::after{content:"Dipilih";position:absolute;top:.7rem;right:.8rem;font-size:.85rem;font-weight:700}
+.btn-check:focus-visible + .slot-pick{outline:3px solid var(--focus);outline-offset:2px}
 
 /* pita ringkasan: satu panel, empat sel */
 .ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(11.5rem,1fr));background:var(--surface);border:1px solid var(--line);border-radius:.3rem}

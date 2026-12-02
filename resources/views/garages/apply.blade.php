@@ -7,21 +7,22 @@
     $unit = ['daily' => 'hari', 'weekly' => 'minggu', 'monthly' => 'bulan'];
     $fmt = fn ($d) => \Carbon\Carbon::parse($d)->translatedFormat('d F Y');
 @endphp
+<div class="form-page">
 <a href="{{ route('garages.index') }}">&larr; Kembali ke beranda</a>
 <h1 class="h3 mt-2 mb-1">Ajukan sewa</h1>
 <p class="text-body-secondary">{{ $garage->name }}, {{ $garage->city }}. Pemilik menjawab paling lama 1&times;24 jam.</p>
 
 <h2 class="h5 mt-4">1. Kapan dan berapa lama?</h2>
-<form method="GET" action="{{ route('garages.apply') }}" class="row g-2 mb-2">
-    <div class="col-md-4">
+<form method="GET" action="{{ route('garages.apply') }}" class="row g-3 mb-3">
+    <div class="col-12 col-md-6">
         <label class="form-label" for="start_date">Mulai sewa</label>
         <input class="form-control" type="date" id="start_date" name="start_date" value="{{ $start }}" min="{{ today()->toDateString() }}">
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-5 col-md-2">
         <label class="form-label" for="qty">Lama sewa</label>
         <input class="form-control" type="number" id="qty" name="qty" min="1" max="24" value="{{ $qty }}">
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-7 col-md-4">
         <label class="form-label" for="period">Satuan</label>
         <select class="form-select" id="period" name="period">
             @foreach ($unit as $key => $name)
@@ -29,11 +30,11 @@
             @endforeach
         </select>
     </div>
-    <div class="col-md-3 d-flex align-items-end">
-        <button class="btn btn-outline-primary w-100">Cek slot kosong</button>
+    <div class="col-12">
+        <button class="btn btn-outline-primary">Cek slot kosong</button>
     </div>
 </form>
-<p class="mb-4"><strong>{{ $fmt($start) }} sampai {{ $fmt($end) }}</strong> ({{ $days }} hari)</p>
+<p class="rent-range mb-4">Masa sewa: <strong>{{ $fmt($start) }} sampai {{ $fmt($end) }}</strong> ({{ $days }} hari)</p>
 
 <h2 class="h5">2. Pilih slot dan isi data mobil</h2>
 @if (auth()->user()->isOwner())
@@ -47,21 +48,21 @@
         <input type="hidden" name="end_date" value="{{ $end }}">
         <input type="hidden" name="period" value="{{ $period }}">
 
-        <div class="row g-2 mb-3">
+        <div class="row g-3 mb-3">
             @foreach ($free as $slot)
-                <div class="col-6 col-md-4 col-lg-3">
+                <div class="col-6 col-md-4">
                     <input type="radio" class="btn-check" name="slot_id" id="slot{{ $slot->id }}" value="{{ $slot->id }}" required @checked(old('slot_id') == $slot->id)>
-                    <label class="btn btn-outline-primary w-100 text-start py-2" for="slot{{ $slot->id }}">
-                        <span class="fs-5 fw-bold d-block">Slot {{ $slot->code }}</span>
-                        <span class="small d-block">{{ $slot->note ?: 'Slot mobil' }}</span>
-                        <span class="small d-block">{{ $rp($garage->priceFor($period)) }} / {{ $unit[$period] }}</span>
+                    <label class="slot-pick" for="slot{{ $slot->id }}">
+                        <span class="slot-pick-code">Slot {{ $slot->code }}</span>
+                        @if ($slot->note)<span class="slot-pick-note">{{ $slot->note }}</span>@endif
+                        <span class="slot-pick-price">{{ $rp($garage->priceFor($period)) }} / {{ $unit[$period] }}</span>
                     </label>
                 </div>
             @endforeach
         </div>
         @error('slot_id')<div class="text-danger mb-2">{{ $message }}</div>@enderror
 
-        <div class="row g-2 mb-3">
+        <div class="row g-3 mb-4">
             <div class="col-md-6">
                 <label class="form-label" for="car_type">Tipe mobil</label>
                 <input class="form-control" id="car_type" name="car_type" value="{{ old('car_type') }}" placeholder="Avanza, Brio..." required>
@@ -72,9 +73,9 @@
             </div>
         </div>
 
-        <div class="card card-body mb-3">
+        <div class="card card-body mb-4">
             <div class="text-body-secondary">Perkiraan total</div>
-            <div class="h3 mb-0">{{ $rp($total) }}</div>
+            <div class="num num-money">{{ $rp($total) }}</div>
             @if ($discount)<div class="small text-success">Sudah termasuk diskon {{ $discount }}%.</div>@endif
         </div>
 
@@ -89,4 +90,5 @@
 @endif
 
 <p class="mt-4 small text-body-secondary">Belum tahu alurnya? <a href="{{ route('howto') }}">Baca cara menyewa</a>.</p>
+</div>
 @endsection
