@@ -38,42 +38,26 @@
     </div>
 </section>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none" href="<?php echo e(route('owner.bookings.index', ['status' => 'menunggu_konfirmasi'])); ?>">
-            <div class="card-body">
-                <div class="text-body-secondary">Pengajuan menunggu</div>
-                <div class="display-6 fw-semibold"><?php echo e($pendingCount); ?></div>
-                <div class="small text-body-secondary">perlu dijawab</div>
-            </div>
-        </a>
+<div class="ledger mb-4">
+    <a class="ledger-cell" href="<?php echo e(route('owner.bookings.index', ['status' => 'menunggu_konfirmasi'])); ?>">
+        <div class="text-body-secondary">Pengajuan menunggu</div>
+        <div class="num"><?php echo e($pendingCount); ?></div>
+        <div class="small text-body-secondary">perlu dijawab</div>
+    </a>
+    <a class="ledger-cell" href="<?php echo e(route('owner.bookings.index', ['status' => 'dibayar'])); ?>">
+        <div class="text-body-secondary">Sewa aktif</div>
+        <div class="num"><?php echo e($activeCount); ?></div>
+        <div class="small text-body-secondary">sudah dibayar</div>
+    </a>
+    <div class="ledger-cell">
+        <div class="text-body-secondary">Slot kosong hari ini</div>
+        <div class="num"><?php echo e($freeSlots); ?></div>
+        <div class="small text-body-secondary">dari <?php echo e($totalSlots); ?> slot aktif</div>
     </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none" href="<?php echo e(route('owner.bookings.index', ['status' => 'dibayar'])); ?>">
-            <div class="card-body">
-                <div class="text-body-secondary">Sewa aktif</div>
-                <div class="display-6 fw-semibold"><?php echo e($activeCount); ?></div>
-                <div class="small text-body-secondary">sudah dibayar</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-body-secondary">Slot kosong hari ini</div>
-                <div class="display-6 fw-semibold"><?php echo e($freeSlots); ?></div>
-                <div class="small text-body-secondary">dari <?php echo e($totalSlots); ?> slot aktif</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-body-secondary">Pendapatan bulan ini</div>
-                <div class="fs-3 fw-semibold">Rp <?php echo e(number_format($revenue, 0, ',', '.')); ?></div>
-                <div class="small text-body-secondary">yang sudah dibayar</div>
-            </div>
-        </div>
+    <div class="ledger-cell">
+        <div class="text-body-secondary">Pendapatan bulan ini</div>
+        <div class="num num-money">Rp <?php echo e(number_format($revenue, 0, ',', '.')); ?></div>
+        <div class="small text-body-secondary">yang sudah dibayar</div>
     </div>
 </div>
 
@@ -102,20 +86,20 @@
 </div>
 
 <h2 class="h5">Slot hari ini</h2>
-<div class="row g-2 mb-4">
+<div class="bays mb-4">
     <?php $__currentLoopData = $slots; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $slot): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
         <?php
             $b = $slot->bookings->first();
             $late = $lateBySlot->get($slot->id);
-            $state = $late ? ['Terlambat', 'danger'] : (! $b ? ['Kosong', 'success'] : ($b->status === 'dibayar' ? ['Terisi', 'secondary'] : ['Menunggu', 'warning']));
+            $state = $late ? ['Terlambat', 'danger', 'late'] : (! $b ? ['Kosong', 'success', 'free'] : ($b->status === 'dibayar' ? ['Terisi', 'secondary', 'busy'] : ['Menunggu', 'warning', 'wait']));
             $who = $late ?? $b;
         ?>
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="border rounded p-2 text-center h-100">
-                <div class="h5 mb-1"><?php echo e($slot->code); ?></div>
-                <span class="badge text-bg-<?php echo e($state[1]); ?>"><?php echo e($state[0]); ?></span>
-                <?php if($who): ?><div class="small mt-1"><?php echo e($who->user->name); ?><br><?php echo e($who->plate); ?></div><?php endif; ?>
-            </div>
+        <div class="bay bay-<?php echo e($state[2]); ?>">
+            <div class="bay-code"><?php echo e($slot->code); ?></div>
+            <span class="badge text-bg-<?php echo e($state[1]); ?>"><?php echo e($state[0]); ?></span>
+            <?php if($who): ?>
+                <div class="bay-who"><?php echo e($who->user->name); ?><br><span class="plate"><?php echo e($who->plate); ?></span></div>
+            <?php endif; ?>
         </div>
     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
 </div>
