@@ -124,6 +124,7 @@ CREATE TABLE documents (
     category VARCHAR(20) NOT NULL,
     path VARCHAR(255) NOT NULL,
     original_name VARCHAR(255) NOT NULL,
+    uploaded_by VARCHAR(10) NOT NULL DEFAULT 'owner',
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
     KEY documents_booking_id_category_index (booking_id, category),
