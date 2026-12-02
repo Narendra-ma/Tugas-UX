@@ -19,8 +19,19 @@
             </div>
 
             @if ($booking->expires_at && in_array($booking->status, ['menunggu_konfirmasi', 'menunggu_bayar']))
+                @php
+                    $labelBatas = $booking->status === 'menunggu_konfirmasi'
+                        ? 'Sisa waktu respon pemilik'
+                        : 'Sisa waktu pembayaran';
+                @endphp
                 <p class="small text-warning-emphasis mt-2 mb-0">
-                    Batas waktu: {{ $booking->expires_at->translatedFormat('d M Y H:i') }}. Lewat dari itu pengajuan batal otomatis.
+                    {{ $labelBatas }}:
+                    <strong class="js-countdown font-monospace"
+                            data-deadline="{{ $booking->expires_at->toIso8601String() }}"
+                            data-expired-text="Waktu habis">
+                        {{ $booking->expires_at->diffForHumans() }}
+                    </strong>
+                    ({{ $booking->expires_at->translatedFormat('d M Y H:i') }}). Lewat dari itu pengajuan batal otomatis.
                 </p>
             @endif
 
@@ -55,4 +66,38 @@
 @endforelse
 
 {{ $bookings->links('pagination::bootstrap-5') }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function renderCountdowns() {
+        const now = Date.now();
+
+        document.querySelectorAll('.js-countdown[data-deadline]').forEach(function (el) {
+            const target = Date.parse(el.dataset.deadline);
+            if (Number.isNaN(target)) return;
+
+            const diffMs = target - now;
+            if (diffMs <= 0) {
+                el.textContent = el.dataset.expiredText || 'Waktu habis';
+                return;
+            }
+
+            const totalSeconds = Math.floor(diffMs / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            const hms = [hours, minutes, seconds]
+                .map(function (unit) { return String(unit).padStart(2, '0'); })
+                .join(':');
+
+            el.textContent = days > 0 ? `${days} hari ${hms}` : hms;
+        });
+    }
+
+    renderCountdowns();
+    setInterval(renderCountdowns, 1000);
+});
+</script>
 @endsection

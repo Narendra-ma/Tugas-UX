@@ -17,17 +17,40 @@ class BookingService
     /** Batas respon pemilik dan batas upload bukti bayar (aturan 1x24 jam dari laporan UX). */
     public const HOLD_HOURS = 24;
 
-    public function total(Garage $garage, string $period, string $start, string $end): int
+    /** Persentase diskon berdasarkan periode sewa (T12). */
+    public const PERIOD_DISCOUNTS = [
+        'daily' => 0,
+        'weekly' => 0,
+        'monthly' => 10, // diskon sewa bulanan (10%)
+        'yearly' => 20,  // diskon sewa tahunan (20%)
+    ];
+
+    public function discountPercentFor(string $period): int
+    {
+        return self::PERIOD_DISCOUNTS[$period] ?? 0;
+    }
+
+    public function total(Garage $garage, string$period, string $start, string$end): int
     {
         $days = (int) Carbon::parse($start)->diffInDays(Carbon::parse($end)) + 1;
 
         $units = match ($period) {
             'daily' => $days,
             'weekly' => (int) ceil($days / 7),
-            'monthly' => (int) ceil($days / 30),
+            'monthly' => (int) ceil($days / 30), 'yearly' => (int) ceil($days / 365),
+            default => $days,
         };
 
-        return $units * $garage->priceFor($period);
+        $basePrice =$period === 'yearly'
+            ? (method_exists($garage, 'priceFor') &&$garage->yearly_price !== null
+                ? (int) $garage->priceFor('yearly')
+                : (int) $garage->priceFor('monthly') * 12)
+            : (int) $garage->priceFor($period);
+
+        $subtotal = $units * $basePrice;
+        $discountPercent =$this->discountPercentFor($period);$discountAmount = (int) round($subtotal * ($discountPercent / 100));
+
+        return max(0, $subtotal -$discountAmount);
     }
 
     public function isFree(Slot $slot, string $start, string $end): bool
