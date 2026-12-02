@@ -19,7 +19,7 @@ class Booking extends Model
         'selesai' => 'Selesai',
         'batal' => 'Dibatalkan',
         'ditolak' => 'Ditolak',
-        'diputus' => 'Diputus sepihak',
+        'diputus' => 'Sewa diputus',
     ];
 
     /** Status yang masih memegang slot. */
@@ -94,5 +94,44 @@ class Booking extends Model
     public function statusLabel(): string
     {
         return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    /** Selisih hari ke jatuh tempo; negatif berarti sudah lewat. Null kalau sewa tidak aktif. */
+    public function daysToDue(): ?int
+    {
+        if ($this->status !== 'dibayar') {
+            return null;
+        }
+
+        return (int) today()->diffInDays($this->end_date, false);
+    }
+
+    public function isOverdue(): bool
+    {
+        return $this->daysToDue() !== null && $this->daysToDue() < 0;
+    }
+
+    public function dueNote(): ?string
+    {
+        $days = $this->daysToDue();
+
+        return match (true) {
+            $days === null || $days > 3 => null,
+            $days < 0 => 'Terlambat '.abs($days).' hari',
+            $days === 0 => 'Jatuh tempo hari ini',
+            default => "Jatuh tempo {$days} hari lagi",
+        };
+    }
+
+    public function paymentLabel(): string
+    {
+        return match ($this->status) {
+            'dibayar', 'selesai' => 'Lunas, dibayar '.$this->paid_at?->translatedFormat('d M Y'),
+            'menunggu_bayar' => $this->payment_proof_path ? 'Bukti bayar sudah dikirim, menunggu dicek' : 'Belum dibayar',
+            'diputus' => $this->arrears_amount > 0
+                ? 'Menunggak Rp '.number_format($this->arrears_amount, 0, ',', '.')
+                : 'Tidak ada tunggakan',
+            default => 'Belum dibayar',
+        };
     }
 }

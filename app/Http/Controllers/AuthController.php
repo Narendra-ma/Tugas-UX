@@ -18,9 +18,10 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): RedirectResponse
     {
-        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'Email atau kata sandi salah.']);
+        // role ikut dicek supaya akun penyewa tidak bisa masuk lewat pilihan pemilik
+        if (! Auth::attempt($request->only('email', 'password', 'role'), $request->boolean('remember'))) {
+            return back()->withInput($request->only('email', 'role'))
+                ->withErrors(['email' => 'Email, kata sandi, atau peran yang dipilih tidak cocok.']);
         }
 
         $request->session()->regenerate();
