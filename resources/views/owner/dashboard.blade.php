@@ -39,42 +39,26 @@
     </div>
 </section>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none" href="{{ route('owner.bookings.index', ['status' => 'menunggu_konfirmasi']) }}">
-            <div class="card-body">
-                <div class="text-body-secondary">Pengajuan menunggu</div>
-                <div class="display-6 fw-semibold">{{ $pendingCount }}</div>
-                <div class="small text-body-secondary">perlu dijawab</div>
-            </div>
-        </a>
+<div class="ledger mb-4">
+    <a class="ledger-cell" href="{{ route('owner.bookings.index', ['status' => 'menunggu_konfirmasi']) }}">
+        <div class="text-body-secondary">Pengajuan menunggu</div>
+        <div class="num">{{ $pendingCount }}</div>
+        <div class="small text-body-secondary">perlu dijawab</div>
+    </a>
+    <a class="ledger-cell" href="{{ route('owner.bookings.index', ['status' => 'dibayar']) }}">
+        <div class="text-body-secondary">Sewa aktif</div>
+        <div class="num">{{ $activeCount }}</div>
+        <div class="small text-body-secondary">sudah dibayar</div>
+    </a>
+    <div class="ledger-cell">
+        <div class="text-body-secondary">Slot kosong hari ini</div>
+        <div class="num">{{ $freeSlots }}</div>
+        <div class="small text-body-secondary">dari {{ $totalSlots }} slot aktif</div>
     </div>
-    <div class="col-6 col-lg-3">
-        <a class="card h-100 text-decoration-none" href="{{ route('owner.bookings.index', ['status' => 'dibayar']) }}">
-            <div class="card-body">
-                <div class="text-body-secondary">Sewa aktif</div>
-                <div class="display-6 fw-semibold">{{ $activeCount }}</div>
-                <div class="small text-body-secondary">sudah dibayar</div>
-            </div>
-        </a>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-body-secondary">Slot kosong hari ini</div>
-                <div class="display-6 fw-semibold">{{ $freeSlots }}</div>
-                <div class="small text-body-secondary">dari {{ $totalSlots }} slot aktif</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="card h-100">
-            <div class="card-body">
-                <div class="text-body-secondary">Pendapatan bulan ini</div>
-                <div class="fs-3 fw-semibold">Rp {{ number_format($revenue, 0, ',', '.') }}</div>
-                <div class="small text-body-secondary">yang sudah dibayar</div>
-            </div>
-        </div>
+    <div class="ledger-cell">
+        <div class="text-body-secondary">Pendapatan bulan ini</div>
+        <div class="num num-money">Rp {{ number_format($revenue, 0, ',', '.') }}</div>
+        <div class="small text-body-secondary">yang sudah dibayar</div>
     </div>
 </div>
 
@@ -103,20 +87,20 @@
 </div>
 
 <h2 class="h5">Slot hari ini</h2>
-<div class="row g-2 mb-4">
+<div class="bays mb-4">
     @foreach ($slots as $slot)
         @php
             $b = $slot->bookings->first();
             $late = $lateBySlot->get($slot->id);
-            $state = $late ? ['Terlambat', 'danger'] : (! $b ? ['Kosong', 'success'] : ($b->status === 'dibayar' ? ['Terisi', 'secondary'] : ['Menunggu', 'warning']));
+            $state = $late ? ['Terlambat', 'danger', 'late'] : (! $b ? ['Kosong', 'success', 'free'] : ($b->status === 'dibayar' ? ['Terisi', 'secondary', 'busy'] : ['Menunggu', 'warning', 'wait']));
             $who = $late ?? $b;
         @endphp
-        <div class="col-6 col-md-4 col-lg-2">
-            <div class="border rounded p-2 text-center h-100">
-                <div class="h5 mb-1">{{ $slot->code }}</div>
-                <span class="badge text-bg-{{ $state[1] }}">{{ $state[0] }}</span>
-                @if ($who)<div class="small mt-1">{{ $who->user->name }}<br>{{ $who->plate }}</div>@endif
-            </div>
+        <div class="bay bay-{{ $state[2] }}">
+            <div class="bay-code">{{ $slot->code }}</div>
+            <span class="badge text-bg-{{ $state[1] }}">{{ $state[0] }}</span>
+            @if ($who)
+                <div class="bay-who">{{ $who->user->name }}<br><span class="plate">{{ $who->plate }}</span></div>
+            @endif
         </div>
     @endforeach
 </div>
