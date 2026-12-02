@@ -1,0 +1,30 @@
+:root{
+  --bs-primary:#1f4e79;--bs-primary-rgb:31,78,121;
+  --bs-link-color:#1f4e79;--bs-link-hover-color:#163a5a;
+  --bs-body-bg:#f5f6f8;--bs-border-radius:.4rem;--bs-border-radius-lg:.5rem;
+}
+[data-bs-theme=dark]{
+  --bs-primary:#6ea8de;--bs-primary-rgb:110,168,222;
+  --bs-link-color:#6ea8de;--bs-link-hover-color:#9cc3ea;
+  --bs-body-bg:#161a1f;
+}
+html{font-size:18px}
+body{font-size:1rem}
+.btn,.btn-sm,.form-control,.form-select{min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+.form-check-input{width:1.4em;height:1.4em;margin-top:.1em}
+.form-check-label{padding-left:.3rem}
+.navbar{background:var(--bs-body-bg)!important;border-bottom:1px solid var(--bs-border-color)}
+.navbar-brand{font-weight:700;color:var(--bs-primary)!important}
+.nav-link.active{font-weight:600;color:var(--bs-primary)!important}
+.btn-primary{--bs-btn-bg:var(--bs-primary);--bs-btn-border-color:var(--bs-primary);--bs-btn-hover-bg:#163a5a;--bs-btn-hover-border-color:#163a5a;--bs-btn-active-bg:#163a5a;--bs-btn-color:#fff;--bs-btn-hover-color:#fff}
+[data-bs-theme=dark] .btn-primary{--bs-btn-color:#10202f;--bs-btn-hover-color:#10202f;--bs-btn-hover-bg:#9cc3ea;--bs-btn-hover-border-color:#9cc3ea}
+.btn-outline-primary{--bs-btn-color:var(--bs-primary);--bs-btn-border-color:var(--bs-primary);--bs-btn-hover-bg:var(--bs-primary);--bs-btn-hover-border-color:var(--bs-primary);--bs-btn-active-bg:var(--bs-primary);--bs-btn-active-border-color:var(--bs-primary)}
+[data-bs-theme=dark] .btn-outline-primary{--bs-btn-hover-color:#10202f;--bs-btn-active-color:#10202f}
+.card{background:var(--bs-body-bg);border-radius:.4rem}
+[data-bs-theme=light] .card{background:#fff}
+.table{--bs-table-bg:transparent}
+.garage-img{height:180px;object-fit:cover;background:var(--bs-secondary-bg)}
+.pw{position:relative}
+.pw button{position:absolute;right:0;top:0;height:100%;border:0;background:none;color:var(--bs-primary);padding:0 .9rem}
+footer.site{color:var(--bs-secondary-color);font-size:.9rem;padding:1rem 0 1.5rem}

@@ -8,5 +8,12 @@
         'ditolak' => 'danger',
         'diputus' => 'danger',
     ][$booking->status] ?? 'secondary';
+    $late = $booking->isOverdue();
+    $note = $booking->dueNote();
 @endphp
-<span class="badge text-bg-{{ $color }}">{{ $booking->statusLabel() }}</span>
+@if ($late)
+    <span class="badge text-bg-danger">{{ $note }}</span>
+@else
+    <span class="badge text-bg-{{ $color }}">{{ $booking->statusLabel() }}</span>
+    @if ($note)<span class="badge text-bg-warning">{{ $note }}</span>@endif
+@endif
