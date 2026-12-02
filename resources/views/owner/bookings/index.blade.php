@@ -25,18 +25,27 @@
                 </div>
             @endif
 
-            <div class="d-flex justify-content-between flex-wrap gap-2">
-                <div>
-                    <h2 class="h5 mb-1">{{ $booking->user->name }} &middot; Slot {{ $booking->slot->code }}</h2>
-                    <div class="text-body-secondary">
-                        {{ $booking->slot->garage->name }} &middot;
-                        {{ $booking->start_date->translatedFormat('d M Y') }} - {{ $booking->end_date->translatedFormat('d M Y') }}
-                    </div>
-                    <div>{{ $booking->plate }} ({{ $booking->car_type }}) &middot; HP {{ $booking->user->phone }}</div>
-                    <div>Total: Rp {{ number_format($booking->total_price, 0, ',', '.') }}</div>
-                </div>
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <h2 class="h5 mb-0">{{ $booking->user->name }} &middot; Slot {{ $booking->slot->code }}</h2>
                 <div>@include('partials.status-badge', ['booking' => $booking])</div>
             </div>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Garasi</dt>
+                <dd class="col-sm-8">{{ $booking->slot->garage->name }}</dd>
+                <dt class="col-sm-4">Nomor HP penyewa</dt>
+                <dd class="col-sm-8"><a href="tel:{{ $booking->user->phone }}">{{ $booking->user->phone }}</a></dd>
+                <dt class="col-sm-4">Kendaraan</dt>
+                <dd class="col-sm-8">{{ $booking->plate }} ({{ $booking->car_type }})</dd>
+                <dt class="col-sm-4">Masa sewa</dt>
+                <dd class="col-sm-8">{{ $booking->start_date->translatedFormat('d M Y') }} sampai {{ $booking->end_date->translatedFormat('d M Y') }}</dd>
+                <dt class="col-sm-4">Jatuh tempo</dt>
+                <dd class="col-sm-8">{{ $booking->end_date->translatedFormat('d F Y') }}</dd>
+                <dt class="col-sm-4">Total sewa</dt>
+                <dd class="col-sm-8">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</dd>
+                <dt class="col-sm-4">Status bayar</dt>
+                <dd class="col-sm-8 mb-0">{{ $booking->paymentLabel() }}</dd>
+            </dl>
 
             <div class="d-flex flex-wrap gap-2 mt-3">
                 @if ($booking->status === 'menunggu_konfirmasi')
@@ -44,17 +53,7 @@
                         @csrf
                         <button class="btn btn-success">Terima</button>
                     </form>
-                    <form class="d-flex flex-wrap gap-2" method="POST" action="{{ route('owner.bookings.reject', $booking) }}"
-                          onsubmit="return confirm('Yakin tolak pengajuan ini?')">
-                        @csrf
-                        <select class="form-select w-auto" name="reason" required>
-                            <option value="">Alasan penolakan</option>
-                            <option>Mohon maaf, ukuran mobil tidak sesuai dengan kapasitas slot.</option>
-                            <option>Mohon maaf, slot sedang tidak tersedia di tanggal tersebut.</option>
-                            <option>Mohon maaf, saat ini kami belum bisa menerima pengajuan ini.</option>
-                        </select>
-                        <button class="btn btn-outline-danger">Tolak</button>
-                    </form>
+                    @include('owner.bookings._reject')
                 @endif
 
                 @if ($booking->status === 'menunggu_bayar')
@@ -71,18 +70,7 @@
                 @endif
 
                 @if ($booking->status === 'dibayar')
-                    <form method="POST" action="{{ route('owner.bookings.finish', $booking) }}"
-                          onsubmit="return confirm('Tandai sewa selesai? Slot akan kembali kosong.')">
-                        @csrf
-                        <button class="btn btn-outline-secondary">Sewa selesai</button>
-                    </form>
-                    <form class="d-flex flex-wrap gap-2" method="POST" action="{{ route('owner.bookings.terminate', $booking) }}"
-                          onsubmit="return confirm('Akhiri sewa sepihak? Penyewa akan masuk catatan khusus.')">
-                        @csrf
-                        <input class="form-control w-auto" name="reason" placeholder="Alasan" required>
-                        <input class="form-control w-auto" type="number" min="0" name="arrears_amount" placeholder="Tunggakan (Rp)" value="0" required>
-                        <button class="btn btn-outline-danger">Akhiri sepihak</button>
-                    </form>
+                    @include('owner.bookings._actions')
                 @endif
             </div>
         </div>

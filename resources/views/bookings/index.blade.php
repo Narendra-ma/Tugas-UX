@@ -59,6 +59,30 @@
                         <a href="{{ route('files.proof', $booking) }}" target="_blank">Lihat bukti</a></p>
                 @endif
             @endif
+
+            @if (in_array($booking->status, ['menunggu_bayar', 'dibayar']))
+                <hr>
+                <h3 class="h6">Surat perjanjian</h3>
+                <p class="small text-body-secondary mb-2">Tidak bisa datang langsung atau sedang di luar kota? Cetak surat, tanda tangani bermaterai, lalu unggah foto atau scan-nya di sini. Kirim asli lewat kurir ke pemilik.</p>
+                <a class="btn btn-outline-primary btn-sm mb-3" href="{{ route('agreement.show', $booking) }}" target="_blank">Buka surat perjanjian (sudah terisi)</a>
+                <a class="btn btn-link btn-sm mb-3" href="{{ route('agreement.template') }}" target="_blank">Templat kosong</a>
+                <form class="d-flex flex-wrap gap-2" method="POST" action="{{ route('bookings.document', $booking) }}" enctype="multipart/form-data">
+                    @csrf
+                    <select class="form-select w-auto" name="category" aria-label="Jenis surat">
+                        <option value="perjanjian">Perjanjian yang sudah ditandatangani</option>
+                        <option value="identitas">Foto KTP / STNK</option>
+                    </select>
+                    <input class="form-control w-auto" type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required>
+                    <button class="btn btn-primary">Unggah surat</button>
+                </form>
+                @foreach ($booking->documents as $doc)
+                    <div class="small mt-2">
+                        {{ \App\Models\Document::CATEGORIES[$doc->category] ?? $doc->category }}:
+                        <a href="{{ route('files.document', $doc) }}">{{ $doc->original_name }}</a>
+                        ({{ $doc->created_at->translatedFormat('d M Y') }})
+                    </div>
+                @endforeach
+            @endif
         </div>
     </div>
 @empty

@@ -57,4 +57,26 @@ class OwnerFlowTest extends TestCase
         $this->actingAs($booking->user)->post(route('bookings.cancel', $booking))->assertStatus(409);
         $this->assertSame('menunggu_bayar', $booking->fresh()->status);
     }
+
+    public function test_beranda_pemilik_langsung_ke_ringkasan(): void
+    {
+        $owner = User::factory()->owner()->create();
+
+        $this->actingAs($owner)->get('/')->assertRedirect(route('owner.dashboard'));
+    }
+
+    public function test_ringkasan_menampilkan_angka_dan_sewa_terlambat(): void
+    {
+        $late = Booking::factory()->status('dibayar')->create([
+            'start_date' => today()->subDays(40),
+            'end_date' => today()->subDays(10),
+            'paid_at' => now(),
+        ]);
+        $owner = $late->slot->garage->owner;
+
+        $this->actingAs($owner)->get(route('owner.dashboard'))
+            ->assertOk()
+            ->assertSee('Terlambat 10 hari')
+            ->assertSee($late->user->name);
+    }
 }

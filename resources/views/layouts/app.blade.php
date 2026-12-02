@@ -2,38 +2,37 @@
 <html lang="id" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Garasi Surya')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        /* teks dan tombol dibuat besar karena pemilik garasi berusia 60 tahun (lihat laporan UX) */
-        html { font-size: 18px; }
-        .btn, .form-control, .form-select { min-height: 44px; }
-        .garage-img { height: 180px; object-fit: cover; background: var(--bs-secondary-bg); }
-    </style>
+    <link href="{{ asset('css/garasi.css') }}" rel="stylesheet">
     <script>
         // set tema sebelum render supaya tidak berkedip
         document.documentElement.setAttribute('data-bs-theme', localStorage.getItem('theme') || 'light');
     </script>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
+<nav class="navbar navbar-expand-lg">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="{{ route('garages.index') }}">Garasi Surya</a>
+        <a class="navbar-brand" href="{{ auth()->check() && auth()->user()->isOwner() ? route('owner.dashboard') : route('garages.index') }}">Garasi Surya</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="nav">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="{{ route('garages.index') }}">Beranda</a></li>
+                @unless (auth()->check() && auth()->user()->isOwner())
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('garages.index*') ? 'active' : '' }}" href="{{ route('garages.index') }}">Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link {{ request()->routeIs('howto') ? 'active' : '' }}" href="{{ route('howto') }}">Cara Menyewa</a></li>
+                @endunless
                 @auth
                     @if (auth()->user()->isOwner())
-                        <li class="nav-item"><a class="nav-link" href="{{ route('owner.dashboard') }}">Ringkasan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('owner.bookings.index') }}">Pengajuan</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('owner.garages.index') }}">Garasi &amp; Slot</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{{ route('owner.documents.index') }}">Surat</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.dashboard*') ? 'active' : '' }}" href="{{ route('owner.dashboard') }}">Ringkasan</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.bookings.*') ? 'active' : '' }}" href="{{ route('owner.bookings.index') }}">Pengajuan</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.garages.*') ? 'active' : '' }}" href="{{ route('owner.garages.index') }}">Slot</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('owner.documents.*') ? 'active' : '' }}" href="{{ route('owner.documents.index') }}">Surat</a></li>
                     @else
-                        <li class="nav-item"><a class="nav-link" href="{{ route('bookings.index') }}">Pengajuan Saya</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('garages.apply') ? 'active' : '' }}" href="{{ route('garages.apply') }}">Ajukan Sewa</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->routeIs('bookings.index*') ? 'active' : '' }}" href="{{ route('bookings.index') }}">Pengajuan Saya</a></li>
                     @endif
                 @endauth
             </ul>
@@ -71,12 +70,29 @@
     @yield('content')
 </main>
 
+<footer class="site container text-center">Garasi Surya</footer>
+
+@stack('modals')
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     document.getElementById('themeBtn').addEventListener('click', () => {
         const next = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-bs-theme', next);
         localStorage.setItem('theme', next);
+    });
+</script>
+<script>
+    // input date mengikuti bahasa browser (bisa tampil bulan/tanggal), jadi tulis ulang dalam bahasa Indonesia
+    document.querySelectorAll('input[type=date]').forEach(input => {
+        const hint = document.createElement('div');
+        hint.className = 'form-text';
+        input.after(hint);
+        const show = () => hint.textContent = input.value
+            ? new Date(input.value + 'T00:00').toLocaleDateString('id-ID', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'})
+            : '';
+        input.addEventListener('input', show);
+        show();
     });
 </script>
 </body>

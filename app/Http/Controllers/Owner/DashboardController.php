@@ -18,15 +18,15 @@ class DashboardController extends Controller
             ->whereHas('garage', fn ($g) => $g->where('owner_id', $ownerId))
             ->count();
 
-        $busySlots = Booking::forOwner($ownerId)->blocking()
-            ->overlapping(today()->toDateString(), today()->toDateString())
-            ->distinct()->count('slot_id');
-
         $today = today()->toDateString();
         $slots = Slot::where('is_active', true)
             ->whereHas('garage', fn ($g) => $g->where('owner_id', $ownerId))
             ->with(['bookings' => fn ($b) => $b->blocking()->overlapping($today, $today)->with('user')])
             ->orderBy('code')->get();
+
+        $overdue = Booking::forOwner($ownerId)->overdue()->with($with)->orderBy('end_date')->get();
+        $lateSlotIds = $overdue->pluck('slot_id');
+        $busySlots = $slots->filter(fn ($s) => $s->bookings->isNotEmpty() || $lateSlotIds->contains($s->id))->count();
 
         return view('owner.dashboard', [
             'slots' => $slots,
@@ -39,7 +39,7 @@ class DashboardController extends Controller
                 ->whereBetween('paid_at', [now()->startOfMonth(), now()->endOfMonth()])
                 ->sum('total_price'),
             'dueSoon' => Booking::forOwner($ownerId)->dueSoon()->with($with)->orderBy('end_date')->get(),
-            'overdue' => Booking::forOwner($ownerId)->overdue()->with($with)->orderBy('end_date')->get(),
+            'overdue' => $overdue,
             'blacklist' => Blacklist::where('owner_id', $ownerId)->latest()->limit(5)->get(),
         ]);
     }
