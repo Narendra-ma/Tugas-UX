@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Ringkasan')
+@section('title', 'Dashboard Pemilik')
 @section('content')
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <h1 class="h3 fw-bold mb-0">Ringkasan</h1>
